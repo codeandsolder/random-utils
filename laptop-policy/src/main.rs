@@ -322,6 +322,7 @@ fn run_main() -> Result<()> {
         }
         thread::sleep(Duration::from_secs(config.poll_interval_seconds));
     }
+    drop(metrics);
 
     Ok(())
 }
