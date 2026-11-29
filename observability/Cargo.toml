@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-lurkmoar = { git = "https://github.com/codeandsolder/lurkmoar-rs", rev = "f495c58f21070a21c98192419775147f45e0c1cc" }
+lurkmoar = { git = "https://github.com/codeandsolder/lurkmoar-rs", rev = "a608492fc8eb4d2c28538d3cf78ec409a4b2a20e" }
 tracing = "0.1.41"
 tracing-journald = "0.3.2"
 tracing-subscriber = { version = "0.3.20", default-features = false, features = ["fmt", "registry", "smallvec"] }
