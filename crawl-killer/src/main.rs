@@ -127,6 +127,7 @@ fn real_main() -> Result<()> {
             let stats = run(&config)?;
             metrics.publish_now(&stats.prometheus(config.dry_run));
             metrics.flush();
+            drop(metrics);
             if stats.failures > 0 {
                 bail!(
                     "failed to inspect or kill {} crawler job(s)",
