@@ -327,6 +327,21 @@ mod tests {
     }
 
     #[test]
+    fn shipped_exporter_uses_systemd_readiness_without_a_tcp_probe() -> anyhow::Result<()> {
+        let config = load_text(include_str!("../../packaging/update.d/10-base.toml"))?;
+        let exporter = config
+            .package
+            .iter()
+            .find(|package| package.name == "rs-linux-exporter")
+            .expect("exporter package");
+        assert_eq!(exporter.restart_units, ["rs-linux-exporter.service"]);
+        assert!(
+            matches!(exporter.health.as_slice(), [super::HealthCheck::SystemdActive { unit, .. }] if unit == "rs-linux-exporter.service")
+        );
+        Ok(())
+    }
+
+    #[test]
     fn rejects_unknown_fields() {
         let result = load_text(
             r#"

@@ -24,6 +24,8 @@ The native `github-release` source resolves GitHub's stable `releases/latest` re
 
 For genuinely package-specific rollout logic, a `command` source delegates the update while keeping scheduling and fleet inventory in the same config. This is intended for cases such as sccache where drain/protocol compatibility is real application logic rather than generic file installation. Command execution is argv-based, never a shell string, supports explicit success/defer exit codes and a timeout, and receives `RANDOM_UTILS_UPDATE_PACKAGE` / `RANDOM_UTILS_UPDATE_TAG` environment metadata.
 
+The push-only Linux exporter uses its systemd service readiness for update activation, with no HTTP listener or health probe. The host service must use `Type=notify` with `NotifyAccess=main`; migrate existing configurations and local systemd units before installing the push-only release.
+
 The updater also supports pre-update, post-update, rollback and health commands, HTTP health checks, systemd-active checks, package-specific intervals, `--package`, `--force`, `--dry-run`, and `--list`. State lives under `/var/lib/random-utils/updater`; the recorded tag is trusted only while the installed file hashes still match the committed state, so an accidentally replaced/corrupted binary is repaired even when the release tag itself did not change.
 
 See [`packaging/update.toml`](packaging/update.toml), [`packaging/update.d/10-base.toml`](packaging/update.d/10-base.toml), [`packaging/random-utils-update.service`](packaging/random-utils-update.service), and [`packaging/random-utils-update.timer`](packaging/random-utils-update.timer).
