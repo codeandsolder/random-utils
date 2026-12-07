@@ -333,7 +333,7 @@ mod tests {
             .package
             .iter()
             .find(|package| package.name == "rs-linux-exporter")
-            .expect("exporter package");
+            .ok_or_else(|| anyhow::anyhow!("missing exporter package"))?;
         assert_eq!(exporter.restart_units, ["rs-linux-exporter.service"]);
         assert!(
             matches!(exporter.health.as_slice(), [super::HealthCheck::SystemdActive { unit, .. }] if unit == "rs-linux-exporter.service")
