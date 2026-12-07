@@ -148,12 +148,7 @@ impl Metrics {
         let Some(client) = &self.client else {
             return false;
         };
-        let mut body = String::with_capacity(payload.len() + 1024);
-        body.push_str(payload);
-        if !body.ends_with('\n') {
-            body.push('\n');
-        }
-        body.push_str(&client.health_prometheus(&format!("{}_lurkmoar", self.metric_prefix)));
+        let body = snapshot_body(payload, &self.metric_prefix, &client.health());
         match client.submit_prometheus_text(body) {
             Ok(()) => true,
             Err(error) => {
@@ -161,6 +156,47 @@ impl Metrics {
                 false
             }
         }
+    }
+}
+
+// Delivery health is supplemental: a malformed health prefix must not discard
+// the independent application snapshot.
+fn snapshot_body(payload: &str, metric_prefix: &str, health: &lurkmoar::HealthSnapshot) -> String {
+    let mut body = String::with_capacity(payload.len() + 1024);
+    body.push_str(payload);
+    if !body.ends_with('\n') {
+        body.push('\n');
+    }
+    match health.prometheus_text(&format!("{metric_prefix}_lurkmoar")) {
+        Ok(metrics) => body.push_str(&metrics),
+        Err(error) => tracing::warn!(%error, "delivery health exposition failed"),
+    }
+    body
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snapshot_body;
+    use lurkmoar::HealthSnapshot;
+
+    #[test]
+    fn snapshot_includes_application_and_delivery_metrics() {
+        let health = HealthSnapshot {
+            attempts_total: 7,
+            ..HealthSnapshot::default()
+        };
+        let body = snapshot_body("application_ready 1", "test", &health);
+        assert!(body.starts_with("application_ready 1\n"));
+        assert!(body.contains("test_lurkmoar_attempts_total 7\n"));
+    }
+
+    #[test]
+    fn invalid_health_prefix_does_not_discard_application_metrics() {
+        let health = HealthSnapshot::default();
+        assert_eq!(
+            snapshot_body("application_ready 1", "invalid prefix", &health),
+            "application_ready 1\n"
+        );
     }
 }
 
