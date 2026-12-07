@@ -19,12 +19,12 @@ owner = "root"
 group = "root"
 
 [[package.health]]
-type = "http"
-url = "http://127.0.0.1:23319/__updater_health"
-statuses = []
-attempts = 60
-interval_ms = 1000
-timeout_seconds = 2
+# The exporter is push-only. A Type=notify service completes restart only
+# once its configuration, plugin listener and delivery worker are initialized.
+type = "systemd-active"
+unit = "rs-linux-exporter.service"
+attempts = 20
+interval_ms = 500
 
 [[package]]
 name = "sccache"
