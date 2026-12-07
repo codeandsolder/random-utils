@@ -174,32 +174,6 @@ fn snapshot_body(payload: &str, metric_prefix: &str, health: &lurkmoar::HealthSn
     body
 }
 
-#[cfg(test)]
-mod tests {
-    use super::snapshot_body;
-    use lurkmoar::HealthSnapshot;
-
-    #[test]
-    fn snapshot_includes_application_and_delivery_metrics() {
-        let health = HealthSnapshot {
-            attempts_total: 7,
-            ..HealthSnapshot::default()
-        };
-        let body = snapshot_body("application_ready 1", "test", &health);
-        assert!(body.starts_with("application_ready 1\n"));
-        assert!(body.contains("test_lurkmoar_attempts_total 7\n"));
-    }
-
-    #[test]
-    fn invalid_health_prefix_does_not_discard_application_metrics() {
-        let health = HealthSnapshot::default();
-        assert_eq!(
-            snapshot_body("application_ready 1", "invalid prefix", &health),
-            "application_ready 1\n"
-        );
-    }
-}
-
 fn hostname() -> String {
     fs::read_to_string("/etc/hostname")
         .ok()
@@ -224,4 +198,30 @@ fn env_duration_millis(name: &str) -> Option<Duration> {
         .ok()
         .filter(|value| *value > 0)
         .map(Duration::from_millis)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snapshot_body;
+    use lurkmoar::HealthSnapshot;
+
+    #[test]
+    fn snapshot_includes_application_and_delivery_metrics() {
+        let health = HealthSnapshot {
+            attempts_total: 7,
+            ..HealthSnapshot::default()
+        };
+        let body = snapshot_body("application_ready 1", "test", &health);
+        assert!(body.starts_with("application_ready 1\n"));
+        assert!(body.contains("test_lurkmoar_attempts_total 7\n"));
+    }
+
+    #[test]
+    fn invalid_health_prefix_does_not_discard_application_metrics() {
+        let health = HealthSnapshot::default();
+        assert_eq!(
+            snapshot_body("application_ready 1", "invalid prefix", &health),
+            "application_ready 1\n"
+        );
+    }
 }
