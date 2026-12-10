@@ -44,7 +44,7 @@ jobs:
       - name: Resolve native quarantined Rust
         id: compiler
         uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@34fc0b62e0ce19a21b6fd92acc34535107967a26 # main
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: "${{ steps.compiler.outputs.channel }}"
       - name: Setup mandatory release compiler cache
