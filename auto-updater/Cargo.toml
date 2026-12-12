@@ -16,7 +16,7 @@ serde_json = "1.0.145"
 sha2 = "0.11.0"
 tempfile = "3.23.0"
 toml = "1.0.0"
-wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "041b02ba8134c4ef0d9b453e880025374703e465", features = ["stream", "system-proxy"] }
+wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "b60a124815f80faf8126cb40bc92c001c29eb30e", features = ["stream", "system-proxy"] }
 tokio = { version = "1", features = ["rt", "macros", "time"] }
 futures-util = "0.3"
 
